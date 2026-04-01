@@ -1,0 +1,54 @@
+{% extends 'Admin/adm_home.html' %}
+{% block body %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Add Note</title>#}
+{#     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <!-- DataTables CSS -->#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#</head>#}
+{#<body>#}
+        <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <h2 class="text-center">Edit Question</h2>
+                <form action="/myapp/admeditqn_post/" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="id" value="{{ data.id }}">
+                    <div class="form-group">
+                        <label for="username">Question</label>
+                        <textarea type="text" class="form-control" name="question" required>{{ data.question }}</textarea>
+                    </div>
+
+
+                     <div class="form-group">
+                        <label for="username">Option 1</label>
+                        <input type="text" class="form-control" name="option1" value="{{ data.option1 }}" placeholder="Enter your option1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Option 2</label>
+                        <input type="text" class="form-control" name="option2" value="{{ data.option2 }}" placeholder="Enter your option2" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Option 3</label>
+                        <input type="text" class="form-control" name="option3" value="{{ data.option3 }}" placeholder="Enter your option3" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Option 4</label>
+                        <input type="text" class="form-control" name="option4" value="{{ data.option4 }}" placeholder="Enter your option4" required>
+                    </div>
+
+
+                    <button type="submit" class="btn btn-primary btn-block">Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{#    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>#}
+{#    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>#}
+{#    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>#}
+{#</body>#}
+{#</html>#}
+{% endblock %}

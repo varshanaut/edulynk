@@ -1,0 +1,151 @@
+{% extends 'Admin/adm_home.html' %}
+{% block body %}
+
+<div class="container mt-5">
+  <h2 class="mb-4">Edit Other Category</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card shadow-sm border-0 p-4" style="background: #fff; border-radius: 8px;">
+    <form action="/myapp/editartcat_post/" method="POST" enctype="multipart/form-data" id="categoryForm" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="id" value="{{ data.id }}">
+
+      <div class="mb-4">
+        <label for="category" class="form-label fw-semibold">
+          Other Category <span class="text-danger">*</span>
+        </label>
+        <textarea
+          class="form-control"
+          id="category"
+          name="category"
+          placeholder="Enter art category"
+          rows="4"
+          required
+        >{{ data.categoryname }}</textarea>
+        <div class="invalid-feedback" id="categoryError">
+          Please enter a valid category.
+        </div>
+        <div class="form-text text-muted">Numbers are not allowed. Min 3 characters.</div>
+      </div>
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-dark btn-lg" id="submitBtn">
+          <span id="btnText">Update</span>
+          <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+  const form = document.getElementById('categoryForm');
+  const category = document.getElementById('category');
+  const categoryError = document.getElementById('categoryError');
+  const regex = /^[^0-9]+$/;
+
+  function validateCategory() {
+    const val = category.value.trim();
+
+    if (!val) {
+      category.classList.add('is-invalid');
+      category.classList.remove('is-valid');
+      categoryError.textContent = 'Art category is required.';
+      return false;
+    }
+    if (val.length < 3) {
+      category.classList.add('is-invalid');
+      category.classList.remove('is-valid');
+      categoryError.textContent = 'Category must be at least 3 characters.';
+      return false;
+    }
+    if (val.length > 300) {
+      category.classList.add('is-invalid');
+      category.classList.remove('is-valid');
+      categoryError.textContent = 'Category must not exceed 300 characters.';
+      return false;
+    }
+    if (!regex.test(val)) {
+      category.classList.add('is-invalid');
+      category.classList.remove('is-valid');
+      categoryError.textContent = 'Numbers are not allowed in the category.';
+      return false;
+    }
+
+    category.classList.remove('is-invalid');
+    category.classList.add('is-valid');
+    return true;
+  }
+
+  // Live validation
+  category.addEventListener('blur', validateCategory);
+  category.addEventListener('input', () => {
+    if (category.classList.contains('is-invalid')) validateCategory();
+  });
+
+  form.addEventListener('submit', function (e) {
+    if (!validateCategory()) {
+      e.preventDefault();
+      category.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    document.getElementById('btnText').textContent = 'Updating...';
+    document.getElementById('btnSpinner').classList.remove('d-none');
+    document.getElementById('submitBtn').disabled = true;
+  });
+</script>
+{% endblock %}
+
+{% endblock %}
+{#{% extends 'Admin/adm_home.html' %}#}
+{#{% block body %}#}
+{##}
+{#<div class="container">#}
+{#    <div class="row justify-content-center">#}
+{#        <div class="col-md-6">#}
+{#            <h2 class="text-center">Edit Art Category</h2>#}
+{##}
+{#            <form action="/myapp/editartcat_post/" method="post" enctype="multipart/form-data" onsubmit="return validateCategory()">#}
+{#                {% csrf_token %}#}
+{#                <input type="hidden" name="id" value="{{ data.id }}">#}
+{##}
+{#                <div class="form-group">#}
+{#                    <label>Art Category</label>#}
+{#                    <textarea class="form-control" id="category" name="category" required>{{ data.categoryname }}</textarea>#}
+{#                    <small id="error" style="color:red;"></small>#}
+{#                </div>#}
+{##}
+{#                <button type="submit" class="btn btn-primary btn-block">Upload</button>#}
+{#            </form>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<script>#}
+{#function validateCategory() {#}
+{#    const text = document.getElementById("category").value;#}
+{##}
+{#    // Allow everything except numbers#}
+{#    const regex = /^[^0-9]+$/;#}
+{##}
+{#    if (!regex.test(text)) {#}
+{#        document.getElementById("error").innerHTML = "Numbers are not allowed";#}
+{#        return false;#}
+{#    }#}
+{##}
+{#    document.getElementById("error").innerHTML = "";#}
+{#    return true;#}
+{#}#}
+{#</script>#}
+{##}
+{#{% endblock %}#}

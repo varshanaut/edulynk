@@ -1,0 +1,337 @@
+{% extends 'student/stuhome.html' %}
+{% block body %}
+
+<div class="container">
+<h2 class="mb-4">Edit Profile</h2>
+
+<form action="/myapp/stueditprofile_post/" method="post" enctype="multipart/form-data" onsubmit="return validateForm()" novalidate>
+{% csrf_token %}
+
+<!-- FULL NAME -->
+<div class="row mb-3">
+  <label class="col-sm-4">Full Name</label>
+  <div class="col-sm-8">
+    <input type="text" class="form-control" id="name" name="name" value="{{ data.name }}">
+    <span id="nameError" class="error"></span>
+  </div>
+</div>
+
+<!-- GENDER -->
+<div class="row mb-3">
+  <label class="col-sm-4">Gender</label>
+  <div class="col-sm-8">
+    <div class="d-flex gap-4 flex-wrap align-items-center">
+      <div class="form-check">
+        <input class="form-check-input" type="radio" value="Male" {% if data.gender == 'Male' %}checked{% endif %} name="gender" id="male">
+        <label class="form-check-label ms-1" for="male">Male</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" value="Female" {% if data.gender == 'Female' %}checked{% endif %} name="gender" id="female">
+        <label class="form-check-label ms-1" for="female">Female</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" value="Other" {% if data.gender == 'Other' %}checked{% endif %} name="gender" id="other">
+        <label class="form-check-label ms-1" for="other">Others</label>
+      </div>
+    </div>
+    <span id="genderError" class="error"></span>
+  </div>
+</div>
+
+<!-- PHONE -->
+<div class="row mb-3">
+  <label class="col-sm-4">Phone Number</label>
+  <div class="col-sm-8">
+    <input type="tel" class="form-control" id="phone" name="phone" value="{{ data.phone }}">
+    <span id="phoneError" class="error"></span>
+  </div>
+</div>
+
+<!-- COLLEGE -->
+<div class="row mb-3">
+  <label class="col-sm-4">College</label>
+  <div class="col-sm-8">
+    <input type="text" class="form-control" id="college" name="college" value="{{ data.college }}">
+    <span id="collegeError" class="error"></span>
+  </div>
+</div>
+
+<!-- DEPARTMENT -->
+<div class="row mb-3">
+  <label class="col-sm-4">Department</label>
+  <div class="col-sm-8">
+        <select class="form-control" name="department" id="department">
+          <option {% if data.department == "Computer Science and Engineering" %}selected{% endif %} value="Computer Science and Engineering">Computer Science and Engineering</option>
+          <option {% if data.department == "Information Technology" %}selected{% endif %} value="Information Technology">Information Technology</option>
+          <option {% if data.department == "Electronics and Communication" %}selected{% endif %} value="Electronics and Communication">Electronics and Communication</option>
+        </select>
+        <span id="departmentError" class="error"></span>
+      </div>
+</div>
+
+<!-- COURSE -->
+<div class="row mb-3">
+  <label class="col-sm-4">Course</label>
+  <div class="col-sm-8">
+    <input type="text" class="form-control" id="course" name="course" value="{{ data.course }}">
+    <span id="courseError" class="error"></span>
+  </div>
+</div>
+
+<!-- SEMESTER -->
+<div class="row mb-3">
+  <label class="col-sm-4">Semester</label>
+  <div class="col-sm-8">
+        <select class="form-control" name="semester" id="semester">
+          <option  {% if data.semester == "S1" %}selected{% endif %} value="S1">S1</option>
+          <option  {% if data.semester == "S2" %}selected{% endif %} value="S2">S2</option>
+          <option  {% if data.semester == "S3" %}selected{% endif %} value="S3">S3</option>
+          <option  {% if data.semester == "S4" %}selected{% endif %} value="S4">S4</option>
+          <option  {% if data.semester == "S5" %}selected{% endif %} value="S5">S5</option>
+          <option  {% if data.semester == "S6" %}selected{% endif %} value="S6">S6</option>
+          <option  {% if data.semester == "S7" %}selected{% endif %} value="S7">S7</option>
+          <option  {% if data.semester == "S8" %}selected{% endif %} value="S8">S8</option>
+        </select>
+        <span id="semesterError" class="error"></span>
+      </div>
+</div>
+
+<!-- UPLOAD PHOTO -->
+<div class="row mb-3">
+  <label class="col-sm-4">Upload Photo</label>
+  <div class="col-sm-8">
+    <label><img src="{{ data.photo }}" height="90" width="90"></label>
+    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+    <span id="photoError" class="error"></span>
+  </div>
+</div>
+
+<!-- SUBMIT -->
+<div class="row mb-3">
+  <div class="offset-sm-4 col-sm-8">
+    <button type="submit" class="btn btn-primary">Edit</button>
+  </div>
+</div>
+
+</form>
+</div>
+
+<style>
+  .error {
+    color: #b71c1c;
+    font-size: 13px;
+    font-weight: 600;
+    display: block;
+    margin-top: 5px;
+    margin-left: 12px;
+    padding: 0.2rem 0.8rem;
+    width: fit-content;
+    max-width: 100%;
+  }
+</style>
+
+<script>
+function validateForm(){
+  let valid = true;
+
+  let name       = document.getElementById("name").value.trim();
+  let phone      = document.getElementById("phone").value.trim();
+  let college    = document.getElementById("college").value.trim();
+  let department = document.getElementById("department").value.trim();
+  let course     = document.getElementById("course").value.trim();
+  let semester   = document.getElementById("semester").value.trim();
+
+  /* clear all errors first */
+  document.querySelectorAll(".error").forEach(e => e.innerText = "");
+
+  /* NAME */
+  let nameRegex = /^[A-Za-z\s]+$/;
+  if(name === ""){
+    document.getElementById("nameError").innerText = "Please fill this field";
+    valid = false;
+  } else if(!nameRegex.test(name)){
+    document.getElementById("nameError").innerText = "Only letters and spaces allowed";
+    valid = false;
+  }
+
+  /* GENDER */
+  let gender = document.querySelector('input[name="gender"]:checked');
+  if(!gender){
+    document.getElementById("genderError").innerText = "Gender is not chosen";
+    valid = false;
+  }
+
+  /* PHONE */
+  let phoneRegex = /^[0-9]{10}$/;
+  if(phone === ""){
+    document.getElementById("phoneError").innerText = "Please fill this field";
+    valid = false;
+  } else if(!phoneRegex.test(phone)){
+    document.getElementById("phoneError").innerText = "Enter valid 10-digit phone number";
+    valid = false;
+  }
+
+  /* COLLEGE */
+  let collegeRegex = /^[A-Za-z\s.]+$/;
+  if(college === ""){
+    document.getElementById("collegeError").innerText = "Please fill this field";
+    valid = false;
+  } else if(!collegeRegex.test(college)){
+    document.getElementById("collegeError").innerText = "Only letters allowed";
+    valid = false;
+  }
+
+  /* DEPARTMENT */
+  let deptRegex = /^[A-Za-z\s]+$/;
+  if(department === ""){
+    document.getElementById("departmentError").innerText = "Please fill this field";
+    valid = false;
+  } else if(!deptRegex.test(department)){
+    document.getElementById("departmentError").innerText = "Only letters allowed";
+    valid = false;
+  }
+
+  /* COURSE */
+  let courseRegex = /^[A-Za-z\s]+$/;
+  if(course === ""){
+    document.getElementById("courseError").innerText = "Please fill this field";
+    valid = false;
+  } else if(!courseRegex.test(course)){
+    document.getElementById("courseError").innerText = "Only letters allowed";
+    valid = false;
+  }
+
+  /* SEMESTER — optional field, validate only if filled */
+  if(semester !== ""){
+    let semRegex = /^[A-Za-z0-9]+$/;
+    if(!semRegex.test(semester)){
+      document.getElementById("semesterError").innerText = "Semester must contain numbers and letters only";
+      valid = false;
+    }
+  }
+
+  return valid;
+}
+</script>
+
+{% endblock %}
+
+
+
+{#{% extends 'student/stuhome.html' %}#}
+{#{% block body %}#}
+{##}
+{#<div class="container">#}
+{#<h2 class="mb-4">Edit Profile</h2>#}
+{##}
+{#<form action="/myapp/stueditprofile_post/" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">#}
+{#{% csrf_token %}#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">Full Name</label>#}
+{#<div class="col-sm-8">#}
+{#<input type="text" class="form-control" id="name" name="name" required value="{{ data.name }}">#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">Gender</label>#}
+{#<div class="col-sm-8">#}
+{#<div class="form-check form-check-inline">#}
+{#<input class="form-check-input" type="radio" value="Male" {% if data.gender == 'Male' %} checked {% endif %} name="gender" required>#}
+{#<label class="form-check-label">Male</label>#}
+{#</div>#}
+{#<div class="form-check form-check-inline">#}
+{#<input class="form-check-input" type="radio" value="Female" {% if data.gender == 'Female' %} checked {% endif %} name="gender" required>#}
+{#<label class="form-check-label">Female</label>#}
+{#</div>#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">Phone Number</label>#}
+{#<div class="col-sm-8">#}
+{#<input type="tel" class="form-control" id="phone" name="phone" required value="{{ data.phone }}">#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">College</label>#}
+{#<div class="col-sm-8">#}
+{#<input type="text" class="form-control" name="college" required value="{{ data.college }}">#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">Department</label>#}
+{#<div class="col-sm-8">#}
+{#<input type="text" class="form-control" name="department" required value="{{ data.department }}">#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">Course</label>#}
+{#<div class="col-sm-8">#}
+{#<input type="text" class="form-control" name="course" value="{{ data.course }}">#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">Semester</label>#}
+{#<div class="col-sm-8">#}
+{#<input type="text" class="form-control" id="semester" name="semester" value="{{ data.semester }}">#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<label class="col-sm-4">Upload Photo</label>#}
+{#<div class="col-sm-8">#}
+{#<label><img src="{{ data.photo }}" height="90" width="90"></label>#}
+{#<input type="file" class="form-control" id="photo" name="photo" accept="image/*">#}
+{#</div>#}
+{#</div>#}
+{##}
+{#<div class="row mb-3">#}
+{#<div class="offset-sm-4 col-sm-8">#}
+{#<button type="submit" class="btn btn-primary">Edit</button>#}
+{#</div>#}
+{#</div>#}
+{##}
+{#</form>#}
+{#</div>#}
+{##}
+{#<script>#}
+{#function validateForm(){#}
+{##}
+{#let name = document.getElementById("name").value;#}
+{#let phone = document.getElementById("phone").value;#}
+{#let semester = document.getElementById("semester").value;#}
+{##}
+{#/* Name validation */#}
+{#let nameRegex = /^[A-Za-z\s]+$/;#}
+{#if(!nameRegex.test(name)){#}
+{#alert("Name should contain only letters");#}
+{#return false;#}
+{#}#}
+{##}
+{#/* Phone validation */#}
+{#let phoneRegex = /^[0-9]{10}$/;#}
+{#if(!phoneRegex.test(phone)){#}
+{#alert("Phone number must be 10 digits");#}
+{#return false;#}
+{#}#}
+{##}
+{#/* Semester validation */#}
+{#if(semester !== ""){#}
+{#let semRegex = /^[0-9]+$/;#}
+{#if(!semRegex.test(semester)){#}
+{#alert("Semester must contain numbers only");#}
+{#return false;#}
+{#}#}
+{#}#}
+{##}
+{#return true;#}
+{#}#}
+{#</script>#}
+{##}
+{#{% endblock %}#}

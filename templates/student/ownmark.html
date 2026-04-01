@@ -1,0 +1,171 @@
+{% extends 'student/stuhome.html' %}
+{% block body %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Edit Profile</title>#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{# #}
+{#</head>#}
+{#<body>#}
+
+  <div class="container">
+    <h2 class="mb-4">Edit Profile</h2>
+    <form action="/myapp/stueditprofile_post/" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+{#      <div class="row mb-3">#}
+{#        <label for="name" class="col-sm-4 ">Full Name</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="name" required value="{{ data.name }}">#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <div class="row mb-3">#}
+{#        <label class="col-sm-4 ">Gender</label>#}
+{#        <div class="col-sm-8">#}
+{#          <div class="form-check form-check-inline">#}
+{#            <input class="form-check-input" type="radio" value="Male" {% if data.gender == 'Male' %} checked {% endif %} name="gender" id="male" required>#}
+{#            <label class="form-check-label" for="male">Male</label>#}
+{#          </div>#}
+{#          <div class="form-check form-check-inline">#}
+{#            <input class="form-check-input" type="radio" value="Female" {% if data.gender == 'Female' %} checked {% endif %}name="gender" id="female" required>#}
+{#            <label class="form-check-label" for="female">Female</label>#}
+{#          </div>#}
+{#        </div>#}
+{#      </div>#}
+
+{#      <div class="row mb-3">#}
+{#        <label for="dob" class="col-sm-4 ">Date of Birth</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="date" class="form-control" id="dob" required>#}
+{#        </div>#}
+{#      </div>#}
+
+
+
+      <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">PYTHON</label>
+        <div class="col-sm-8">{{ data.python }}
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">AI</label>
+        <div class="col-sm-8">{{ data.ai }}
+        </div>
+      </div>
+       <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">DBMS</label>
+        <div class="col-sm-8">{{ data.dbms }}
+        </div>
+      </div>
+     <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">JAVA</label>
+        <div class="col-sm-8">{{ data.java }}
+        </div>
+      </div>
+     <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">DS</label>
+        <div class="col-sm-8">{{ data.ds }}
+        </div>
+      </div>
+     <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">CN</label>
+        <div class="col-sm-8">{{ data.cn }}
+        </div>
+      </div>
+     <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">LOGICAL REASONING</label>
+        <div class="col-sm-8">{{ data.logicalreasoning }}
+        </div>
+     </div>
+    <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">PROBLEM SOLVING</label>
+        <div class="col-sm-8">{{ data.problemsolving }}
+        </div>
+     </div>
+    <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">CREATIVITY</label>
+        <div class="col-sm-8">{{ data.creativity }}
+        </div>
+     </div>
+      <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">COMMUNICATION SKILLS</label>
+        <div class="col-sm-8">{{ data.communicationskills }}
+        </div>
+     </div>
+      <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">TECHNICAL INTEREST</label>
+        <div class="col-sm-8">{{ data.technicalinterest }}
+        </div>
+     </div>
+      <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">MANAGEMENT INTEREST</label>
+        <div class="col-sm-8">{{ data.managementinterest }}
+        </div>
+     </div>
+      <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">RESEARCH INTEREST</label>
+        <div class="col-sm-8">{{ data.researchinterest }}
+        </div>
+     </div>
+     <div class="row mb-3">
+        <label for="phone" class="col-sm-4 ">PERFORMANCE</label>
+        <div class="col-sm-8">{{ performance }}
+        </div>
+     </div>
+
+
+
+
+
+
+{#      <div class="row mb-3">#}
+{#        <label for="place" class="col-sm-4 ">Place</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" id="place" required>#}
+{#        </div>#}
+{#      </div>#}
+
+{#      <div class="row mb-3">#}
+{#        <label for="city" class="col-sm-4 ">College</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="college" required  value="{{ data.college }}">#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <div class="row mb-3">#}
+{#        <label for="state" class="col-sm-4 ">Department</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="department" required value="{{ data.department }}">#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <div class="row mb-3">#}
+{#        <label  class="col-sm-4 ">Course</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="course" value="{{ data.course }}">#}
+{#        </div>#}
+{#      </div>#}
+{#        <div class="row mb-3">#}
+{#        <label  class="col-sm-4 ">Semester</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text"  class="form-control" name="semester" value="{{ data.semester }}" >#}
+{#        </div>#}
+{#      </div>#}
+
+
+
+
+
+{#      <div class="row mb-3">#}
+{#        <div class="offset-sm-4 col-sm-8">#}
+{#          <button type="submit" class="btn btn-primary">Edit</button>#}
+{#        </div>#}
+{#      </div>#}
+{#    </form>#}
+{#  </div>#}
+{#  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>#}
+{#</body>#}
+{#</html>#}
+{% endblock %}

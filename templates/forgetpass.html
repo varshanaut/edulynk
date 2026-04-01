@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e6f0fa 0%, #d4e4f7 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #2c3e50;
+            position: relative;
+        }
+
+        .card {
+            background: #ffffff;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            margin-top: 10vh;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #3b82f6;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            font-weight: 600;
+            font-size: 1.5rem;
+            border-bottom: none;
+        }
+
+        .form-control {
+            background-color: #f8fbff;
+            border: 1px solid #c3d7ff;
+            color: #1e3a5f;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.25s ease;
+        }
+
+        .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.2);
+            background-color: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-control.error {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
+        .form-control.success {
+            border-color: #28a745;
+            background-color: #f8fff9;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary:disabled {
+            background: #94a3b8;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        label {
+            color: #1e40af;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .container {
+            max-width: 450px;
+        }
+
+        /* Messages Container Styles */
+        .messages-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .alert {
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: none;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            border-left-color: #3b82f6;
+            color: #1e40af;
+        }
+
+        .alert-content {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .alert-close {
+            cursor: pointer;
+            margin-left: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #999;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .alert-close:hover {
+            color: #333;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .alert-slide-out {
+            animation: slideOut 0.3s ease-out forwards;
+        }
+
+        /* Error message styling */
+        .error-message {
+            color: #dc3545;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message {
+            color: #28a745;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 15px;
+            }
+            .card {
+                margin-top: 6vh;
+            }
+            .messages-container {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Messages Container -->
+    <div class="messages-container" id="messages-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" data-message-id="{{ forloop.counter }}">
+                    <div class="alert-content">
+                        {{ message }}
+                    </div>
+                    <button type="button" class="alert-close" onclick="closeMessage(this)">×</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+
+                <div class="card">
+                    <div class="card-header">
+                        Forgot Password
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form id="forgot-password-form" action="/myapp/forgotpassword_post/" method="post">
+                            {% csrf_token %}
+
+                            <div class="form-group mb-4">
+                                <label for="email">Email Address</label>
+                                <input type="email"
+                                       class="form-control"
+                                       name="email"
+                                       id="email"
+                                       placeholder="Enter your registered email"
+                                       autocomplete="email">
+                                <div class="error-message" id="email-error"></div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block mt-4" id="submit-btn">
+                                Reset Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script>
+        // Close message with animation
+        function closeMessage(element) {
+            const messageDiv = element.closest('.alert');
+            if (messageDiv) {
+                messageDiv.classList.add('alert-slide-out');
+                setTimeout(() => {
+                    messageDiv.remove();
+                }, 300);
+            }
+        }
+
+        // Auto-dismiss messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const messages = document.querySelectorAll('.alert');
+            messages.forEach(message => {
+                setTimeout(() => {
+                    if (message.parentNode) {
+                        message.classList.add('alert-slide-out');
+                        setTimeout(() => {
+                            if (message.parentNode) {
+                                message.remove();
+                            }
+                        }, 300);
+                    }
+                }, 5000);
+            });
+
+            // Add click listeners to close buttons
+            const closeButtons = document.querySelectorAll('.alert-close');
+            closeButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    closeMessage(button);
+                });
+            });
+        });
+
+        // Email validation function
+        function validateEmail(email) {
+            // Regular expression for email validation
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return emailRegex.test(email);
+        }
+
+        // Show error message
+        function showError(input, message) {
+            const errorDiv = document.getElementById('email-error');
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.classList.add('error-message');
+            }
+            input.classList.add('error');
+            input.classList.remove('success');
+        }
+
+        // Show success message
+        function showSuccess(input, message) {
+            const errorDiv = document.getElementById('email-error');
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('error-message');
+                errorDiv.classList.add('success-message');
+                setTimeout(() => {
+                    if (errorDiv.textContent === message) {
+                        errorDiv.textContent = '';
+                        errorDiv.classList.remove('success-message');
+                    }
+                }, 3000);
+            }
+            input.classList.add('success');
+            input.classList.remove('error');
+        }
+
+        // Clear error message
+        function clearError(input) {
+            const errorDiv = document.getElementById('email-error');
+            if (errorDiv) {
+                errorDiv.textContent = '';
+                errorDiv.classList.remove('error-message', 'success-message');
+            }
+            input.classList.remove('error', 'success');
+        }
+
+        // Real-time email validation
+        const emailInput = document.getElementById('email');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (emailInput) {
+            // Real-time validation as user types
+            emailInput.addEventListener('input', function() {
+                const email = this.value.trim();
+
+                if (email === '') {
+                    clearError(this);
+                    submitBtn.disabled = false;
+                } else if (!validateEmail(email)) {
+                    showError(this, 'Please enter a valid email address (e.g., user@example.com)');
+                    submitBtn.disabled = true;
+                } else {
+                    showSuccess(this, '✓ Email format is valid');
+                    submitBtn.disabled = false;
+                }
+            });
+
+            // Blur event for additional validation
+            emailInput.addEventListener('blur', function() {
+                const email = this.value.trim();
+
+                if (email === '') {
+                    showError(this, 'Email address is required');
+                    submitBtn.disabled = true;
+                } else if (!validateEmail(email)) {
+                    showError(this, 'Please enter a valid email address (e.g., user@example.com)');
+                    submitBtn.disabled = true;
+                }
+            });
+
+            // Focus event to clear error
+            emailInput.addEventListener('focus', function() {
+                clearError(this);
+                submitBtn.disabled = false;
+            });
+        }
+
+        // Form submission validation
+        const form = document.getElementById('forgot-password-form');
+
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const email = emailInput.value.trim();
+                let isValid = true;
+
+                // Clear previous error
+                clearError(emailInput);
+
+                // Validate email
+                if (email === '') {
+                    showError(emailInput, 'Email address is required');
+                    isValid = false;
+                } else if (!validateEmail(email)) {
+                    showError(emailInput, 'Please enter a valid email address (e.g., user@example.com)');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                } else {
+                    // Show loading state
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<span class="spinner"></span> Sending...';
+                    submitBtn.disabled = true;
+
+                    // Note: Form will submit normally, but if there's an error,
+                    // the loading state will be removed by the page reload
+                    // If you want to prevent default and use AJAX, you can modify here
+                }
+            });
+        }
+
+        // Function to programmatically show messages (for AJAX responses)
+        function showMessage(message, type = 'info') {
+            const container = document.getElementById('messages-container');
+            if (!container) return;
+
+            const messageId = Date.now();
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `alert alert-${type}`;
+            messageDiv.setAttribute('data-message-id', messageId);
+            messageDiv.innerHTML = `
+                <div class="alert-content">${escapeHtml(message)}</div>
+                <button type="button" class="alert-close" onclick="closeMessage(this)">×</button>
+            `;
+
+            container.appendChild(messageDiv);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                const msg = document.querySelector(`.alert[data-message-id="${messageId}"]`);
+                if (msg && msg.parentNode) {
+                    msg.classList.add('alert-slide-out');
+                    setTimeout(() => {
+                        if (msg.parentNode) {
+                            msg.remove();
+                        }
+                    }, 300);
+                }
+            }, 5000);
+
+            // Add close button listener
+            const closeBtn = messageDiv.querySelector('.alert-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => closeMessage(closeBtn));
+            }
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(text));
+            return div.innerHTML;
+        }
+
+        // Optional: Add AJAX form submission for better UX
+        // Uncomment this if you want to handle form submission without page reload
+        /*
+        if (form) {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const email = emailInput.value.trim();
+
+                if (!validateEmail(email)) {
+                    showError(emailInput, 'Please enter a valid email address');
+                    return;
+                }
+
+                // Show loading state
+                submitBtn.innerHTML = '<span class="spinner"></span> Sending...';
+                submitBtn.disabled = true;
+
+                try {
+                    const response = await fetch('/myapp/forgotpassword_post/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        },
+                        body: `email=${encodeURIComponent(email)}`
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showMessage('Password reset link has been sent to your email', 'success');
+                        emailInput.value = '';
+                        clearError(emailInput);
+                    } else {
+                        showMessage(data.error || 'Something went wrong. Please try again.', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Network error. Please try again.', 'error');
+                } finally {
+                    submitBtn.innerHTML = 'Reset Password';
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+        */
+    </script>
+
+</body>
+</html>
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>Forgot Password</title>#}
+{#    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">#}
+{#    <style>#}
+{#        body {#}
+{#            background: linear-gradient(135deg, #e6f0fa 0%, #d4e4f7 100%);#}
+{#            min-height: 100vh;#}
+{#            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;#}
+{#            color: #2c3e50;#}
+{#        }#}
+{##}
+{#        .card {#}
+{#            background: #ffffff;#}
+{#            border: none;#}
+{#            border-radius: 16px;#}
+{#            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);#}
+{#            margin-top: 10vh;#}
+{#            overflow: hidden;#}
+{#        }#}
+{##}
+{#        .card-header {#}
+{#            background: #3b82f6;#}
+{#            color: white;#}
+{#            text-align: center;#}
+{#            padding: 1.5rem;#}
+{#            font-weight: 600;#}
+{#            font-size: 1.5rem;#}
+{#            border-bottom: none;#}
+{#        }#}
+{##}
+{#        .form-control {#}
+{#            background-color: #f8fbff;#}
+{#            border: 1px solid #c3d7ff;#}
+{#            color: #1e3a5f;#}
+{#            border-radius: 8px;#}
+{#            padding: 0.75rem 1rem;#}
+{#            transition: all 0.25s ease;#}
+{#        }#}
+{##}
+{#        .form-control:focus {#}
+{#            border-color: #3b82f6;#}
+{#            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.2);#}
+{#            background-color: #ffffff;#}
+{#        }#}
+{##}
+{#        .form-control::placeholder {#}
+{#            color: #94a3b8;#}
+{#        }#}
+{##}
+{#        .btn-primary {#}
+{#            background: #3b82f6;#}
+{#            border: none;#}
+{#            border-radius: 8px;#}
+{#            padding: 0.75rem;#}
+{#            font-weight: 600;#}
+{#            transition: all 0.3s ease;#}
+{#            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);#}
+{#        }#}
+{##}
+{#        .btn-primary:hover {#}
+{#            background: #2563eb;#}
+{#            transform: translateY(-2px);#}
+{#            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);#}
+{#        }#}
+{##}
+{#        .btn-primary:active {#}
+{#            transform: translateY(1px);#}
+{#        }#}
+{##}
+{#        label {#}
+{#            color: #1e40af;#}
+{#            font-weight: 500;#}
+{#            margin-bottom: 0.5rem;#}
+{#        }#}
+{##}
+{#        .container {#}
+{#            max-width: 450px;#}
+{#        }#}
+{##}
+{#        @media (max-width: 576px) {#}
+{#            .container {#}
+{#                padding: 15px;#}
+{#            }#}
+{#            .card {#}
+{#                margin-top: 6vh;#}
+{#            }#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#    <div class="container">#}
+{#        <div class="row justify-content-center">#}
+{#            <div class="col-md-12">#}
+{##}
+{#                <div class="card">#}
+{#                    <div class="card-header">#}
+{#                        Forgot Password#}
+{#                    </div>#}
+{#                    <div class="card-body p-4 p-md-5">#}
+{#                        <form action="/myapp/forgotpassword_post/" method="post">#}
+{#                            {% csrf_token %}#}
+{##}
+{#                            <div class="form-group mb-4">#}
+{#                                <label for="email">Email</label>#}
+{#                                <input type="text"#}
+{#                                       class="form-control"#}
+{#                                       name="email"#}
+{#                                       id="email"#}
+{#                                       placeholder="Enter your registered email"#}
+{#                                       required>#}
+{#                            </div>#}
+{##}
+{#                            <button type="submit" class="btn btn-primary btn-block mt-4">#}
+{#                                Reset Password#}
+{#                            </button>#}
+{#                        </form>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{#    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>#}
+{#    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>#}
+{#    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>#}
+{#</body>#}
+{#</html>#}

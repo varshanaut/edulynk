@@ -1,0 +1,134 @@
+{% extends 'Admin/adm_home.html' %}
+{% block body %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>View Approved Users</title>#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#  <style>#}
+{#    .img-thumbnail {#}
+{#      width: 50px;#}
+{#      height: 50px;#}
+{#    }#}
+{#    .filter-box {#}
+{#      margin-bottom: 20px;#}
+{#    }#}
+{#  </style>#}
+{#</head>#}
+{#<body>#}
+  <div class="container mt-5">
+    <h2 class="mb-4">View Approved Users</h2>
+
+    <!-- Date Filter Inputs -->
+{#    <div class="row filter-box">#}
+{#      <div class="col-md-4">#}
+{#        <label>From Date:</label>#}
+{#        <input type="date" id="minDate" class="form-control">#}
+{#      </div>#}
+{#      <div class="col-md-4">#}
+{#        <label>To Date:</label>#}
+{#        <input type="date" id="maxDate" class="form-control">#}
+{#      </div>#}
+{#    </div>#}
+
+    <table id="registrationTable" class="table table-striped table-bordered">
+      <thead>
+        <tr>
+          <th>Sl no</th>
+          <th>Name</th>
+          <th>Gender</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>College</th>
+          <th>Department</th>
+          <th>Course</th>
+          <th>Semester</th>
+{#          <th>Photo</th>#}
+          <th>Chat</th>
+            <th></th>
+
+
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Sample Data Rows -->
+        {% for i in data %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><center><img src="{{ i.photo }}" class="img-thumbnail" /><br>
+              {{ i.name }}</center></td>
+          <td>{{ i.gender }}</td>
+          <td>{{ i.email }}</td>
+          <td>{{ i.phone }}</td>
+          <td>{{ i.college }}</td>
+          <td>{{ i.department }}</td>
+          <td>{{ i.course }}</td>
+          <td>{{ i.semester }}</td>
+
+{#          <td><img src="{{ i.photo }}" class="img-thumbnail" /></td>#}
+        <td><a href="/myapp/admchat1/{{ i.uid }}" class="btn btn-info">{{ i.count }} Chat </a> </td>
+        <td><a href="/myapp/adm_view_report/{{ i.id }}#a" class="btn btn-warning">Report</a> </td>
+
+        </tr>
+       {% endfor %}
+        <!-- More rows as needed -->
+      </tbody>
+    </table>
+  </div>
+
+    {% block scripts %}
+
+<!-- DataTables CSS & JS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script>
+    $(document).ready(function () {
+      $('#registrationTable').DataTable();
+    });
+  </script>
+{#</body>#}
+{#</html>#}
+{% endblock %}
+
+{#  <!-- Scripts -->#}
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{##}
+{#  <script>#}
+{#    // Custom filtering function for date range#}
+{#    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {#}
+{#      let min = $('#minDate').val();#}
+{#      let max = $('#maxDate').val();#}
+{#      let dob = data[3]; // Index of DOB column#}
+{##}
+{#      if (!min && !max) return true;#}
+{##}
+{#      const date = new Date(dob);#}
+{#      const minDate = min ? new Date(min) : null;#}
+{#      const maxDate = max ? new Date(max) : null;#}
+{##}
+{#      if (#}
+{#        (!minDate || date >= minDate) &&#}
+{#        (!maxDate || date <= maxDate)#}
+{#      ) {#}
+{#        return true;#}
+{#      }#}
+{#      return false;#}
+{#    });#}
+{##}
+{#    $(document).ready(function () {#}
+{#      const table = $('#registrationTable').DataTable();#}
+{##}
+{#      // Event listeners for date range filtering#}
+{#      $('#minDate, #maxDate').on('change', function () {#}
+{#        table.draw();#}
+{#      });#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#</html>#}
+{% endblock %}

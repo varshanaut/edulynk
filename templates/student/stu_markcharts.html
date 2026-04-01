@@ -1,0 +1,415 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Edulynk - Academic Performance Dashboard</title>#}
+{#    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>#}
+{##}
+{#    <style>#}
+{#        body {#}
+{#            font-family: Arial, sans-serif;#}
+{#            background-color: #f4f6f8;#}
+{#            margin: 20px;#}
+{#        }#}
+{#        h1 {#}
+{#            text-align: center;#}
+{#            color: #2c3e50;#}
+{#        }#}
+{#        .chart-container {#}
+{#            width: 80%;#}
+{#            margin: 40px auto;#}
+{#            background: white;#}
+{#            padding: 20px;#}
+{#            border-radius: 10px;#}
+{#            box-shadow: 0 3px 8px rgba(0,0,0,0.1);#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{##}
+{#<body>#}
+{##}
+{#<h1>Edulynk - Academic Performance & Prediction</h1>#}
+{##}
+{#<!-- Graph 1 -->#}
+{#<div class="chart-container">#}
+{#    <h2>Core Subjects & Program Electives Marks</h2>#}
+{#    <canvas id="coreChart"></canvas>#}
+{#</div>#}
+{##}
+{#<!-- Graph 2 -->#}
+{#<div class="chart-container">#}
+{#    <h2>Non-Core Subjects Marks</h2>#}
+{#    <canvas id="nonCoreChart"></canvas>#}
+{#</div>#}
+{##}
+{#<!-- Graph 3 -->#}
+{#<div class="chart-container">#}
+{#    <h2>Next Semester Marks Prediction</h2>#}
+{#    <canvas id="predictionChart"></canvas>#}
+{#</div>#}
+{##}
+{#<script>#}
+{#    // Core + Program Electives Chart#}
+{#    const coreCtx = document.getElementById('coreChart').getContext('2d');#}
+{#    new Chart(coreCtx, {#}
+{#        type: 'bar',#}
+{#        data: {#}
+{#            labels: ['Data Structures', 'Operating Systems', 'DBMS', 'AI Elective'],#}
+{#            datasets: [{#}
+{#                label: 'Marks',#}
+{#                data: [78, 85, 72, 88],#}
+{#                backgroundColor: ['#3498db', '#2ecc71', '#f39c12', '#9b59b6']#}
+{#            }]#}
+{#        },#}
+{#        options: {#}
+{#            scales: {#}
+{#                y: { beginAtZero: true, max: 100 }#}
+{#            }#}
+{#        }#}
+{#    });#}
+{##}
+{#    // Non-Core Subjects Chart#}
+{#    const nonCoreCtx = document.getElementById('nonCoreChart').getContext('2d');#}
+{#    new Chart(nonCoreCtx, {#}
+{#        type: 'bar',#}
+{#        data: {#}
+{#            labels: ['Sports', 'Arts', 'Entrepreneurship'],#}
+{#            datasets: [{#}
+{#                label: 'Marks',#}
+{#                data: [65, 80, 70],#}
+{#                backgroundColor: ['#e74c3c', '#1abc9c', '#34495e']#}
+{#            }]#}
+{#        },#}
+{#        options: {#}
+{#            scales: {#}
+{#                y: { beginAtZero: true, max: 100 }#}
+{#            }#}
+{#        }#}
+{#    });#}
+{##}
+{#    // Prediction Graph#}
+{#    const predictionCtx = document.getElementById('predictionChart').getContext('2d');#}
+{#    new Chart(predictionCtx, {#}
+{#        type: 'line',#}
+{#        data: {#}
+{#            labels: ['Semester 1', 'Semester 2', 'Semester 3', 'Predicted Semester 4'],#}
+{#            datasets: [{#}
+{#                label: 'Marks Trend',#}
+{#                data: [72, 75, 80, 85],#}
+{#                borderColor: '#2980b9',#}
+{#                fill: false,#}
+{#                tension: 0.3#}
+{#            }]#}
+{#        },#}
+{#        options: {#}
+{#            scales: {#}
+{#                y: { beginAtZero: true, max: 100 }#}
+{#            }#}
+{#        }#}
+{#    });#}
+{##}
+{#</script>#}
+{##}
+{#</body>#}
+{#</html>#}
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edulynk - Semester Performance</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .chart-container {
+            width: 85%;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Semester-wise Academic Performance</h1>
+
+<h2 style="text-align:center; color:#27ae60;">
+    Overall CGPA: {{ cgpa }}
+</h2>
+
+<div class="chart-container">
+    <canvas id="semChart"></canvas>
+</div>
+
+<script>
+
+    // Safe fallback if empty
+    const semLabels = JSON.parse('{{ sem_labels|default:"[]"|escapejs }}');
+    const coreAverages = JSON.parse('{{ core_avgs|default:"[]"|escapejs }}');
+    const nonCoreAverages = JSON.parse('{{ noncore_avgs|default:"[]"|escapejs }}');
+
+    // Detect predicted semester (last one contains "Predicted")
+    const predictedIndex = semLabels.findIndex(label => label.includes("Predicted"));
+
+    const coreColors = coreAverages.map((_, index) =>
+        index === predictedIndex ? 'rgba(54, 162, 235, 0.4)' : 'rgba(54, 162, 235, 1)'
+    );
+
+    const nonCoreColors = nonCoreAverages.map((_, index) =>
+        index === predictedIndex ? 'rgba(255, 99, 132, 0.4)' : 'rgba(255, 99, 132, 1)'
+    );
+
+    new Chart(document.getElementById('semChart'), {
+        type: 'bar',
+        data: {
+            labels: semLabels,
+            datasets: [
+                {
+                    label: 'Core + Elective Average',
+                    data: coreAverages,
+                    backgroundColor: coreColors,
+                    borderRadius: 5
+                },
+                {
+                    label: 'Non-Core Average',
+                    data: nonCoreAverages,
+                    backgroundColor: nonCoreColors,
+                    borderRadius: 5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: 'Average Marks'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Semester'
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>
+
+
+{#<!DOCTYPE html>#}
+{#<html>#}
+{#<head>#}
+{#    <title>Academic Performance Dashboard</title>#}
+{#    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>#}
+{##}
+{#    <style>#}
+{#        body {#}
+{#            font-family: Arial, sans-serif;#}
+{#            background-color: #f4f6f8;#}
+{#            margin: 0;#}
+{#            padding: 20px;#}
+{#        }#}
+{##}
+{#        h1 {#}
+{#            text-align: center;#}
+{#            color: #2c3e50;#}
+{#        }#}
+{##}
+{#        h2 {#}
+{#            text-align: center;#}
+{#            margin-top: 40px;#}
+{#        }#}
+{##}
+{#        .chart-container {#}
+{#            width: 85%;#}
+{#            margin: 30px auto;#}
+{#            background: white;#}
+{#            padding: 25px;#}
+{#            border-radius: 10px;#}
+{#            box-shadow: 0 4px 10px rgba(0,0,0,0.1);#}
+{#        }#}
+{##}
+{#        .score-box {#}
+{#            text-align: center;#}
+{#            font-size: 22px;#}
+{#            font-weight: bold;#}
+{#            color: #27ae60;#}
+{#            margin-top: 20px;#}
+{#        }#}
+{##}
+{#        .analysis-box {#}
+{#            width: 85%;#}
+{#            margin: 30px auto;#}
+{#            background: white;#}
+{#            padding: 25px;#}
+{#            border-radius: 10px;#}
+{#            box-shadow: 0 4px 10px rgba(0,0,0,0.1);#}
+{#        }#}
+{##}
+{#        canvas {#}
+{#            max-height: 400px;#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{##}
+{#<body>#}
+{##}
+{#<h1>Student Academic Performance Dashboard</h1>#}
+{##}
+{#<div class="score-box">#}
+{#    Overall Academic Score: {{ overall_score }} / 100#}
+{#</div>#}
+{##}
+{#<!-- ================= Semester Chart ================= -->#}
+{##}
+{#<h2>Semester-wise Performance</h2>#}
+{##}
+{#<div class="chart-container">#}
+{#    <canvas id="semChart"></canvas>#}
+{#</div>#}
+{##}
+{#<!-- ================= Skill Chart ================= -->#}
+{##}
+{#<h2>Skill-Based Analysis (Out of 100)</h2>#}
+{##}
+{#<div class="chart-container">#}
+{#    <canvas id="skillChart"></canvas>#}
+{#</div>#}
+{##}
+{#<!-- ================= AI Analysis ================= -->#}
+{##}
+{#<h2>AI Academic Analysis</h2>#}
+{##}
+{#<div class="analysis-box">#}
+{#    <pre style="white-space: pre-wrap; font-family: Arial;">#}
+{#{{ ai_analysis }}#}
+{#    </pre>#}
+{#</div>#}
+{##}
+{#<script>#}
+{##}
+{#    // ================= Semester Chart =================#}
+{##}
+{#    const semLabels = JSON.parse('{{ sem_labels|default:"[]"|escapejs }}');#}
+{#    const coreData = JSON.parse('{{ core_avgs|default:"[]"|escapejs }}');#}
+{#    const nonCoreData = JSON.parse('{{ noncore_avgs|default:"[]"|escapejs }}');#}
+{##}
+{#    const predictedIndex = semLabels.findIndex(label => label.includes("Predicted"));#}
+{##}
+{#    const coreColors = coreData.map((_, index) =>#}
+{#        index === predictedIndex ? 'rgba(54, 162, 235, 0.4)' : 'rgba(54, 162, 235, 1)'#}
+{#    );#}
+{##}
+{#    const nonCoreColors = nonCoreData.map((_, index) =>#}
+{#        index === predictedIndex ? 'rgba(255, 99, 132, 0.4)' : 'rgba(255, 99, 132, 1)'#}
+{#    );#}
+{##}
+{#    new Chart(document.getElementById('semChart'), {#}
+{#        type: 'bar',#}
+{#        data: {#}
+{#            labels: semLabels,#}
+{#            datasets: [#}
+{#                {#}
+{#                    label: 'Core + Elective Average',#}
+{#                    data: coreData,#}
+{#                    backgroundColor: coreColors,#}
+{#                    borderRadius: 6#}
+{#                },#}
+{#                {#}
+{#                    label: 'Non-Core Average',#}
+{#                    data: nonCoreData,#}
+{#                    backgroundColor: nonCoreColors,#}
+{#                    borderRadius: 6#}
+{#                }#}
+{#            ]#}
+{#        },#}
+{#        options: {#}
+{#            responsive: true,#}
+{#            plugins: {#}
+{#                legend: { position: 'top' }#}
+{#            },#}
+{#            scales: {#}
+{#                y: {#}
+{#                    beginAtZero: true,#}
+{#                    max: 100,#}
+{#                    title: {#}
+{#                        display: true,#}
+{#                        text: 'Average Marks'#}
+{#                    }#}
+{#                }#}
+{#            }#}
+{#        }#}
+{#    });#}
+{##}
+{#    // ================= Skill Chart =================#}
+{##}
+{#    const skillLabels = JSON.parse('{{ skill_labels|default:"[]"|escapejs }}');#}
+{#    const skillScores = JSON.parse('{{ skill_scores|default:"[]"|escapejs }}');#}
+{##}
+{#    new Chart(document.getElementById('skillChart'), {#}
+{#        type: 'bar',#}
+{#        data: {#}
+{#            labels: skillLabels,#}
+{#            datasets: [{#}
+{#                label: 'Average Score (Out of 100)',#}
+{#                data: skillScores,#}
+{#                backgroundColor: 'rgba(46, 204, 113, 0.8)',#}
+{#                borderRadius: 6#}
+{#            }]#}
+{#        },#}
+{#        options: {#}
+{#            responsive: true,#}
+{#            plugins: {#}
+{#                legend: { display: false }#}
+{#            },#}
+{#            scales: {#}
+{#                y: {#}
+{#                    beginAtZero: true,#}
+{#                    max: 100#}
+{#                }#}
+{#            }#}
+{#        }#}
+{#    });#}
+{##}
+{#</script>#}
+{##}
+{#</body>#}
+{#</html>#}

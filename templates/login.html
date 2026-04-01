@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · clean slate</title>
+    <!-- Bootstrap 4 minimal, plus subtle icons -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* reset & base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f7fb;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* main card – everything is neat, airy, and structured */
+        .card-frame {
+            display: flex;
+            max-width: 1060px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 30px 50px -20px rgba(0,30,40,0.2);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* left region: three explicit images, side by side, no layering */
+        .image-trio {
+            flex: 1.3;               /* gives images a bit more presence */
+            display: flex;
+            background-color: #edf2f7; /* fallback */
+            min-height: 500px;
+        }
+
+        .img-panel {
+            flex: 1;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: flex 0.2s ease;
+            position: relative;
+        }
+
+        /* subtle darkening on hover – keeps it clean, shows interactivity */
+        .img-panel::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .img-panel:hover::before {
+            opacity: 1;
+        }
+
+        /* each image – fresh unsplash selection */
+        .img-1 { background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=600&auto=format&fit=crop'); } /* valley */
+        .img-2 { background-image: url('https://images.unsplash.com/photo-1426604966848-d7adac402bff?q=80&w=600&auto=format&fit=crop'); } /* waterfall */
+        .img-3 { background-image: url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=600&auto=format&fit=crop'); } /* forest */
+
+        /* right side: narrower login panel (the "third box side" is slim) */
+        .login-panel {
+            width: 340px;            /* significantly reduced from original col-md-6 (~450px) */
+            background: white;
+            padding: 2.8rem 2.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* typography */
+        .login-panel h2 {
+            font-weight: 700;
+            font-size: 2rem;
+            color: #1e2f3e;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .greeting {
+            font-size: 0.95rem;
+            color: #5b6f82;
+            margin-bottom: 2rem;
+            border-left: 3px solid #2f7a63;
+            padding-left: 1rem;
+        }
+
+        .greeting a {
+            color: #2f7a63;
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted #b7d5cb;
+        }
+
+        .greeting a:hover {
+            border-bottom: 2px solid #1d5a48;
+        }
+
+        /* form fields – clean, minimal */
+        .field {
+            margin-bottom: 1.5rem;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #3f5468;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-icon {
+            display: flex;
+            align-items: center;
+            background: #f9fcff;
+            border: 1px solid #dde6ed;
+            border-radius: 18px;
+            padding: 0.45rem 1rem;
+            transition: 0.15s;
+        }
+
+        .input-icon i {
+            color: #8da1b5;
+            font-size: 1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .input-icon input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            padding: 0.65rem 0;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .input-icon:focus-within {
+            border-color: #2f7a63;
+            box-shadow: 0 0 0 3px rgba(47,122,99,0.15);
+            background: white;
+        }
+
+        .input-icon input::placeholder {
+            color: #b6ccda;
+            font-weight: 300;
+        }
+
+        /* extras row */
+        .options-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0 2rem;
+            font-size: 0.9rem;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #3d566b;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 17px;
+            height: 17px;
+            accent-color: #2f7a63;
+            margin: 0;
+        }
+
+        .forgot {
+            color: #2f7a63;
+            text-decoration: none;
+            border-bottom: 1px dashed #b7d5cb;
+        }
+
+        .forgot:hover {
+            border-bottom: 2px solid #1f5c49;
+        }
+
+        /* login button – neat and sharp */
+        .login-btn {
+            background: #1c3d3a;
+            border: none;
+            border-radius: 40px;
+            padding: 0.9rem;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: white;
+            width: 100%;
+            transition: 0.15s;
+            box-shadow: 0 6px 14px rgba(22, 60, 50, 0.25);
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .login-btn i {
+            font-size: 0.9rem;
+        }
+
+        .login-btn:hover {
+            background: #0d312b;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 18px -8px rgba(22, 65, 50, 0.3);
+        }
+
+        /* register link – fresh and visible */
+        .register-block {
+            text-align: center;
+            border-top: 1px solid #e2eaf1;
+            padding-top: 1.5rem;
+        }
+
+        .register-block a {
+            color: #1c3d3a;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: #edf7f3;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            transition: 0.15s;
+        }
+
+        .register-block a i {
+            font-size: 0.8rem;
+            transition: transform 0.1s;
+        }
+
+        .register-block a:hover {
+            background: #dff0e9;
+            color: #0c302b;
+        }
+
+        .register-block a:hover i {
+            transform: translateX(4px);
+        }
+
+        /* small print for the three‑image hint */
+        .image-note {
+            text-align: center;
+            margin-top: 1.2rem;
+            color: #a2b9cc;
+            font-size: 0.7rem;
+            letter-spacing: 0.2px;
+        }
+
+        /* responsive neatness */
+        @media (max-width: 800px) {
+            .card-frame {
+                flex-direction: column;
+                border-radius: 30px;
+            }
+            .image-trio {
+                min-height: 160px;
+                width: 100%;
+            }
+            .login-panel {
+                width: 100%;
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-frame">
+        <!-- three images – absolutely no layered background, each distinct -->
+        <div class="image-trio">
+            <div class="img-panel img-1" title="mountain landscape"></div>
+            <div class="img-panel img-2" title="waterfall"></div>
+            <div class="img-panel img-3" title="forest"></div>
+        </div>
+
+        <!-- right side: login form, width reduced (340px) – neat & tidy -->
+        <div class="login-panel">
+            <h2>Log in</h2>
+            <div class="greeting">
+                New student? <a href="/myapp/stusignup_get/">Join here</a>
+            </div>
+
+            <form action="/myapp/login_post/" method="post">
+                <!-- csrf token placeholder – preserved exactly -->
+                <div style="display: none;">{% csrf_token %}</div>
+
+                <div class="field">
+                    <label for="email">Email</label>
+                    <div class="input-icon">
+                        <i class="far fa-envelope"></i>
+                        <input type="email" name="username" id="email" placeholder="student@domain.com" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="options-row">
+                    <label class="remember">
+                        <input type="checkbox" checked> Keep me signed in
+                    </label>
+                    <a href="#" class="forgot">Forgot?</a>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-arrow-right-to-bracket"></i> Sign in
+                </button>
+            </form>
+
+            <!-- register link as per original spec, but redesigned neatly -->
+            <div class="register-block">
+                <a href="">
+                    <span>New student? Register</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- subtle reminder: three images, background layering removed -->
+            <div class="image-note">
+                ✦ 3 images · layered background removed · form width reduced ✦
+            </div>
+        </div>
+    </div>
+
+    <!-- bootstrap dependencies (unchanged) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

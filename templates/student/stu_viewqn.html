@@ -1,0 +1,285 @@
+{% extends 'student/stuhome.html' %}
+{% block body %}
+
+<div class="container mt-5">
+    <h3 class="mb-4">Answer Questions</h3>
+
+    <div class="card p-4">
+        <!-- Question Text -->
+        <h5 id="questionText"></h5>
+
+        <!-- Options -->
+        <form id="optionsForm" class="mt-3">
+            <div class="form-check">
+                <input class="form-check-input option-radio" type="radio" name="option" id="opt1">
+                <label class="form-check-label" for="opt1" id="label1"></label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input option-radio" type="radio" name="option" id="opt2">
+                <label class="form-check-label" for="opt2" id="label2"></label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input option-radio" type="radio" name="option" id="opt3">
+                <label class="form-check-label" for="opt3" id="label3"></label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input option-radio" type="radio" name="option" id="opt4">
+                <label class="form-check-label" for="opt4" id="label4"></label>
+            </div>
+        </form>
+
+        <!-- Validation Message -->
+        <div id="validationMsg" class="text-danger mt-2" style="display:none;">
+            ⚠️ Please select an answer before continuing.
+        </div>
+
+        <!-- Nav Buttons -->
+        <div class="mt-4 d-flex justify-content-between">
+            <button id="prevBtn" class="btn btn-secondary">Previous</button>
+            <button id="nextBtn" class="btn btn-primary">Next</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Convert Django Queryset → JS list
+const questions = [
+    {% for q in data %}
+    {
+        id: "{{ q.id }}",
+        text: "{{ q.question|escapejs }}",
+        option1: "{{ q.option1|escapejs }}",
+        option2: "{{ q.option2|escapejs }}",
+        option3: "{{ q.option3|escapejs }}",
+        option4: "{{ q.option4|escapejs }}",
+    },
+    {% endfor %}
+];
+
+let index = 0;
+let userAnswers = {};  // Store answers: { question_id: selected_answer }
+
+// Load question
+function loadQuestion() {
+    const q = questions[index];
+
+    document.getElementById("questionText").innerHTML = (index + 1) + ". " + q.text;
+    document.getElementById("label1").innerText = q.option1;
+    document.getElementById("label2").innerText = q.option2;
+    document.getElementById("label3").innerText = q.option3;
+    document.getElementById("label4").innerText = q.option4;
+
+    // Clear radio selection
+    document.querySelectorAll(".option-radio").forEach(r => r.checked = false);
+
+    // Hide validation message on question load
+    document.getElementById("validationMsg").style.display = "none";
+
+    // Refill selected answer if user navigates back
+    if (userAnswers[q.id]) {
+        let saved = userAnswers[q.id];
+        document.querySelectorAll(".option-radio").forEach(radio => {
+            if (radio.nextElementSibling.innerText === saved) {
+                radio.checked = true;
+            }
+        });
+    }
+
+    document.getElementById("prevBtn").disabled = index === 0;
+
+    document.getElementById("nextBtn").innerText =
+        index === questions.length - 1 ? "Finish" : "Next";
+}
+
+// Store answer when clicked
+document.querySelectorAll(".option-radio").forEach(radio => {
+    radio.addEventListener("change", () => {
+        const q = questions[index];
+        userAnswers[q.id] = radio.nextElementSibling.innerText;
+        // Hide validation message when user selects an option
+        document.getElementById("validationMsg").style.display = "none";
+    });
+});
+
+// Next button
+document.getElementById("nextBtn").addEventListener("click", () => {
+    // Validation: ensure an option is selected before proceeding
+    const selected = document.querySelector(".option-radio:checked");
+    if (!selected) {
+        document.getElementById("validationMsg").style.display = "block";
+        return;
+    }
+
+    if (index < questions.length - 1) {
+        index++;
+        loadQuestion();
+    } else {
+        // FINISH → Send to backend
+        fetch("/myapp/save_answers/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}",
+            },
+            body: JSON.stringify({
+                answers: userAnswers
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert("Your answers have been submitted!");
+            window.location.href = "/myapp/stuhome_get/";
+        });
+    }
+});
+
+// Previous button
+document.getElementById("prevBtn").addEventListener("click", () => {
+    if (index > 0) {
+        index--;
+        loadQuestion();
+    }
+});
+
+loadQuestion();
+</script>
+
+{% endblock %}
+
+
+{#{% extends 'student/stuhome.html' %}#}
+{#{% block body %}#}
+{##}
+{#<div class="container mt-5">#}
+{#    <h3 class="mb-4">Answer Questions</h3>#}
+{##}
+{#    <div class="card p-4">#}
+{#        <!-- Question Text -->#}
+{#        <h5 id="questionText"></h5>#}
+{##}
+{#        <!-- Options -->#}
+{#        <form id="optionsForm" class="mt-3">#}
+{#            <div class="form-check">#}
+{#                <input class="form-check-input option-radio" type="radio" name="option" id="opt1">#}
+{#                <label class="form-check-label" for="opt1" id="label1"></label>#}
+{#            </div>#}
+{##}
+{#            <div class="form-check">#}
+{#                <input class="form-check-input option-radio" type="radio" name="option" id="opt2">#}
+{#                <label class="form-check-label" for="opt2" id="label2"></label>#}
+{#            </div>#}
+{##}
+{#            <div class="form-check">#}
+{#                <input class="form-check-input option-radio" type="radio" name="option" id="opt3">#}
+{#                <label class="form-check-label" for="opt3" id="label3"></label>#}
+{#            </div>#}
+{##}
+{#            <div class="form-check">#}
+{#                <input class="form-check-input option-radio" type="radio" name="option" id="opt4">#}
+{#                <label class="form-check-label" for="opt4" id="label4"></label>#}
+{#            </div>#}
+{#        </form>#}
+{##}
+{#        <!-- Nav Buttons -->#}
+{#        <div class="mt-4 d-flex justify-content-between">#}
+{#            <button id="prevBtn" class="btn btn-secondary">Previous</button>#}
+{#            <button id="nextBtn" class="btn btn-primary">Next</button>#}
+{#        </div>#}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<script>#}
+{#// Convert Django Queryset → JS list#}
+{#const questions = [#}
+{#    {% for q in data %}#}
+{#    {#}
+{#        id: "{{ q.id }}",#}
+{#        text: "{{ q.question|escapejs }}",#}
+{#        option1: "{{ q.option1|escapejs }}",#}
+{#        option2: "{{ q.option2|escapejs }}",#}
+{#        option3: "{{ q.option3|escapejs }}",#}
+{#        option4: "{{ q.option4|escapejs }}",#}
+{#    },#}
+{#    {% endfor %}#}
+{#];#}
+{##}
+{#let index = 0;#}
+{#let userAnswers = {};  // Store answers: { question_id: selected_answer }#}
+{##}
+{#// Load question#}
+{#function loadQuestion() {#}
+{#    const q = questions[index];#}
+{##}
+{#    document.getElementById("questionText").innerHTML = (index + 1) + ". " + q.text;#}
+{#    document.getElementById("label1").innerText = q.option1;#}
+{#    document.getElementById("label2").innerText = q.option2;#}
+{#    document.getElementById("label3").innerText = q.option3;#}
+{#    document.getElementById("label4").innerText = q.option4;#}
+{##}
+{#    // Clear radio selection#}
+{#    document.querySelectorAll(".option-radio").forEach(r => r.checked = false);#}
+{##}
+{#    // Refill selected answer if user navigates back#}
+{#    if (userAnswers[q.id]) {#}
+{#        let saved = userAnswers[q.id];#}
+{#        document.querySelectorAll(".option-radio").forEach(radio => {#}
+{#            if (radio.nextElementSibling.innerText === saved) {#}
+{#                radio.checked = true;#}
+{#            }#}
+{#        });#}
+{#    }#}
+{##}
+{#    document.getElementById("prevBtn").disabled = index === 0;#}
+{##}
+{#    document.getElementById("nextBtn").innerText =#}
+{#        index === questions.length - 1 ? "Finish" : "Next";#}
+{#}#}
+{##}
+{#// Store answer when clicked#}
+{#document.querySelectorAll(".option-radio").forEach(radio => {#}
+{#    radio.addEventListener("change", () => {#}
+{#        const q = questions[index];#}
+{#        userAnswers[q.id] = radio.nextElementSibling.innerText;#}
+{#    });#}
+{#});#}
+{##}
+{#// Next button#}
+{#document.getElementById("nextBtn").addEventListener("click", () => {#}
+{#    if (index < questions.length - 1) {#}
+{#        index++;#}
+{#        loadQuestion();#}
+{#    } else {#}
+{#        // FINISH → Send to backend#}
+{#        fetch("/myapp/save_answers/", {#}
+{#            method: "POST",#}
+{#            headers: {#}
+{#                "Content-Type": "application/json",#}
+{#                "X-CSRFToken": "{{ csrf_token }}",#}
+{#            },#}
+{#            body: JSON.stringify({#}
+{#                answers: userAnswers#}
+{#            })#}
+{#        })#}
+{#        .then(res => res.json())#}
+{#        .then(data => {#}
+{#            alert("Your answers have been submitted!");#}
+{#            window.location.href = "/myapp/stuhome_get/";#}
+{#        });#}
+{#    }#}
+{#});#}
+{##}
+{#// Previous button#}
+{#document.getElementById("prevBtn").addEventListener("click", () => {#}
+{#    if (index > 0) {#}
+{#        index--;#}
+{#        loadQuestion();#}
+{#    }#}
+{#});#}
+{##}
+{#loadQuestion();#}
+{#</script>#}
+{##}
+{#{% endblock %}#}

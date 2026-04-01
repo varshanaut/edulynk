@@ -1,0 +1,214 @@
+{% extends 'Admin/adm_home.html' %}
+{% block body %}
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .report-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 30px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+    }
+
+    .title {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .score-box {
+        padding: 15px;
+        border-radius: 10px;
+        color: white;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .core { background: #3498db; }
+    .elective { background: #9b59b6; }
+    .noncore { background: #e74c3c; }
+    .overall { background: #27ae60; }
+
+    .section-title {
+        margin-top: 20px;
+        font-weight: 600;
+        color: #34495e;
+    }
+
+    .ai-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        white-space: pre-line;
+        border-left: 4px solid #27ae60;
+    }
+</style>
+
+<div class="container">
+
+    <div class="report-card">
+
+        <h3 class="title mb-3">Student Career Guidance Report</h3>
+
+        <!-- Student Info -->
+        <p><strong>Name:</strong> {{ student.name }}</p>
+        <p><strong>Department:</strong> {{ student.department }}</p>
+        <p><strong>Course:</strong> {{ student.course }}</p>
+
+        <!-- Scores -->
+        <div class="row mt-4">
+
+            <div class="col-md-3">
+                <div class="score-box overall">
+                    Overall<br>
+                    {{ overall_score }}/100
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="score-box core">
+                    Core<br>
+                    {{ skill_scores.Core }}
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="score-box elective">
+                    Elective<br>
+                    {{ skill_scores.Elective }}
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="score-box noncore">
+                    Non-Core<br>
+                    {{ skill_scores.NonCore }}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- AI Analysis -->
+        <div class="section-title">Career Guidance</div>
+        <div class="ai-box mt-2">
+            {{ ai_guidance }}
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{#{% extends 'Admin/adm_home.html' %}#}
+{#{% block body %}#}
+{##}
+{#<style>#}
+{#    body {#}
+{#        background: #f4f6f9;#}
+{#    }#}
+{##}
+{#    .report-card {#}
+{#        background: white;#}
+{#        border-radius: 12px;#}
+{#        padding: 25px;#}
+{#        margin-top: 30px;#}
+{#        box-shadow: 0 6px 15px rgba(0,0,0,0.08);#}
+{#    }#}
+{##}
+{#    .title {#}
+{#        font-weight: 600;#}
+{#        color: #2c3e50;#}
+{#    }#}
+{##}
+{#    .score-box {#}
+{#        padding: 15px;#}
+{#        border-radius: 10px;#}
+{#        color: white;#}
+{#        text-align: center;#}
+{#        font-weight: bold;#}
+{#    }#}
+{##}
+{#    .core { background: #3498db; }#}
+{#    .elective { background: #9b59b6; }#}
+{#    .noncore { background: #e74c3c; }#}
+{##}
+{#    .overall {#}
+{#        background: #27ae60;#}
+{#        font-size: 18px;#}
+{#    }#}
+{##}
+{#    .section-title {#}
+{#        margin-top: 20px;#}
+{#        font-weight: 600;#}
+{#        color: #34495e;#}
+{#    }#}
+{##}
+{#    .ai-box {#}
+{#        background: #f8f9fa;#}
+{#        padding: 15px;#}
+{#        border-radius: 10px;#}
+{#        white-space: pre-line;#}
+{#        border-left: 4px solid #27ae60;#}
+{#    }#}
+{#</style>#}
+{##}
+{#<div class="container">#}
+{##}
+{#    <div class="report-card">#}
+{##}
+{#        <h3 class="title mb-3">Student Career Guidance Report</h3>#}
+{##}
+{#        <!-- Student Info -->#}
+{#        <p><strong>Name:</strong> {{ student.name }}</p>#}
+{#        <p><strong>Department:</strong> {{ student.department }}</p>#}
+{#        <p><strong>Course:</strong> {{ student.course }}</p>#}
+{##}
+{#        <!-- Scores Row -->#}
+{#        <div class="row mt-4">#}
+{##}
+{#            <div class="col-md-3">#}
+{#                <div class="score-box overall">#}
+{#                    Overall<br>#}
+{#                    {{ overall_score }}/100#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <div class="col-md-3">#}
+{#                <div class="score-box core">#}
+{#                    Core<br>#}
+{#                    {{ skill_scores.Core }}#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <div class="col-md-3">#}
+{#                <div class="score-box elective">#}
+{#                    Elective<br>#}
+{#                    {{ skill_scores.Elective }}#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <div class="col-md-3">#}
+{#                <div class="score-box noncore">#}
+{#                    Non-Core<br>#}
+{#                    {{ skill_scores.Non-core }}#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#        </div>#}
+{##}
+{#        <!-- AI Analysis -->#}
+{#        <div class="section-title">AI Career Guidance</div>#}
+{#        <div class="ai-box mt-2">#}
+{#            {{ ai_guidance }}#}
+{#        </div>#}
+{##}
+{#    </div>#}
+{##}
+{#</div>#}
+{##}
+{#{% endblock %}#}

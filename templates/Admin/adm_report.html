@@ -1,0 +1,25 @@
+{% extends 'Admin/adm_home.html' %}
+{% block body %}
+
+<div class="container mt-5">
+    <h3>{{ name }}'s Report</h3>
+
+    <div class="card p-4 mt-3">
+
+        <p><b>Name:</b> {{ name }}</p>
+        <p><b>Email:</b> {{ email }}</p>
+
+        <hr>
+
+        <p><b>Technical Score:</b> {{ technical }}</p>
+        <p><b>Creativity Score:</b> {{ creativity }}</p>
+        <p><b>Communication Score:</b> {{ communication }}</p>
+
+    </div>
+
+    <a href="/myapp/viewfullreport_get/" class="btn btn-secondary mt-3">
+        Back
+    </a>
+</div>
+
+{% endblock %}

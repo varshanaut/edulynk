@@ -1,0 +1,108 @@
+{% extends 'student/stuhome.html' %}
+{% block body %}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>View Added Notes</title>#}
+{#  <!-- Bootstrap 5 CSS -->#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <!-- DataTables CSS -->#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#</head>#}
+{#<body>#}
+  <div class="container mt-5">
+    <h3 class="mb-4">View Marks</h3>
+
+
+    <!-- Complaints Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover" id="complaintTable">
+        <thead class="table-light">
+          <tr>
+            <th>Sino</th>
+            <th>Subject Name</th>
+            <th>Type</th>
+            <th>Mark</th>
+            <th>Semester</th>
+{#            <th>Java</th>#}
+{#            <th>Data Structure</th>#}
+{#            <th>Computer Networks</th>#}
+{#            <th>Logical Reasoning</th>#}
+{#            <th>Problem Solving</th>#}
+{#            <th>Creativity</th>#}
+{#            <th>Communication Skills</th>#}
+{#            <th>Technical Interest</th>#}
+{#            <th>Management Interest</th>#}
+{#            <th>Research Interest</th>#}
+              <th></th>
+              <th></th>
+              <th></th>
+
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}<!-- Sample Data Rows -->
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.subjectname }}</td>
+            <td>{{ i.type }}</td>
+            <td>{{ i.mark }}</td>
+
+{#            <td>{{ i.java }}</td>#}
+{#            <td>{{ i.ds }}</td>#}
+{#            <td>{{ i.cn }}</td>#}
+{#            <td>{{ i.logicalreasoning }}</td>#}
+{#            <td>{{ i.problemsolving }}</td>#}
+{#            <td>{{ i.creativity }}</td>#}
+{#            <td>{{ i.communicationskills }}</td>#}
+{#            <td>{{ i.technicalinterest }}</td>#}
+{#            <td>{{ i.managementinterest }}</td>#}
+{#            <td>{{ i.researchinterest }}</td>#}
+              <td><a href="/myapp/stueditmarks_get/{{ i.id }}#abc" class="btn btn-primary">Edit</a> </td>
+              <td><a href="/myapp/viewstuperformance_get/{{ i.id }}#abc" class="btn btn-primary">Performance</a> </td>
+
+              <td><a href="/myapp/dltmarks_get/{{ i.id }}" onclick="return confirm('Are you sure?')" class="btn btn-danger">Delete</a></td>
+          </tr>
+          {% endfor %}         <!-- Add more rows as needed -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{##}
+{#  <script>#}
+{#    // Extend DataTables with custom date filtering#}
+{#    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {#}
+{#      const min = document.getElementById('fromDate').value;#}
+{#      const max = document.getElementById('toDate').value;#}
+{#      const dateStr = data[1]; // Date is column index 1#}
+{#      const date = new Date(dateStr);#}
+{##}
+{#      const minDate = min ? new Date(min) : null;#}
+{#      const maxDate = max ? new Date(max) : null;#}
+{##}
+{#      if ((!minDate || date >= minDate) && (!maxDate || date <= maxDate)) {#}
+{#        return true;#}
+{#      }#}
+{#      return false;#}
+{#    });#}
+{##}
+{#    // Initialize DataTable and bind filter events#}
+{#    $(document).ready(function () {#}
+{#      const table = $('#complaintTable').DataTable({#}
+{#        pageLength: 5#}
+{#      });#}
+{##}
+{#      $('#fromDate, #toDate').on('change', function () {#}
+{#        table.draw();#}
+{#      });#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#</html>#}
+{% endblock %}

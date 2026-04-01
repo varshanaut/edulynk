@@ -1,0 +1,246 @@
+
+{% extends 'student/stuhome.html' %}
+{% block body %}
+
+  <div class="container">
+    <h2 class="mb-4">Upload Marks</h2>
+    <form action="/myapp/stumarks_post/#abc" method="post">
+        {% csrf_token %}
+
+        <div class="row mb-3">
+        <label for="name" class="col-sm-4 ">Semester</label>
+        <div class="col-sm-8">
+            <select name="Semester" required class="form-control">
+                <option value="">Choose Semester</option>
+                <option value="Semester1">S1</option>
+                <option value="Semester2">S2</option>
+                <option value="Semester3">S3</option>
+                <option value="Semester4">S4</option>
+                <option value="Semester5">S5</option>
+                <option value="Semester6">S6</option>
+                <option value="Semester7">S7</option>
+                <option value="Semester8">S8</option>
+            </select>
+        </div>
+      </div>
+        <div class="row mb-3">
+        <label for="name" class="col-sm-4 ">Subject Name</label>
+        <div class="col-sm-8">
+          <input type="text" class="form-control" name="subjectname" required>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label for="name" class="col-sm-4 ">Type</label>
+        <div class="col-sm-8">
+            <select name="type" required class="form-control">
+                <option value="">Choose Type</option>
+                <option value="Core">Core Subject</option>
+                <option value="Non-core">Non-Core Subject</option>
+                <option value="Elective">Program Elective</option>
+            </select>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <label for="name" class="col-sm-4 "> Mark</label>
+        <div class="col-sm-8">
+          <input type="number" class="form-control" name="mark" id="markField"
+                 min="0" max="100" step="1" required
+                 oninput="validateMark(this)">
+          <div class="text-danger small mt-1" id="markError" style="display:none;">
+              Please enter numbers only (0–100).
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="offset-sm-4 col-sm-8">
+          <button type="submit" class="btn btn-primary">Upload</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+
+
+  <div class="container mt-5">
+    <h3 class="mb-4">View Marks</h3>
+{% if data %}
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover" id="complaintTable">
+        <thead class="table-light">
+          <tr>
+            <th>Sino</th>
+            <th>Subject Name</th>
+            <th>Type</th>
+            <th>Mark</th>
+            <th>Semester</th>
+              <th></th>
+              <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.subjectname }}</td>
+            <td>{{ i.type }}</td>
+            <td>{{ i.mark }}</td>
+            <td>{{ i.semester }}</td>
+              <td><a href="/myapp/stueditmarks_get/{{ i.id }}#abc" class="btn btn-primary">Edit</a></td>
+              <td><a href="/myapp/dltmarks_get/{{ i.id }}" onclick="return confirm('Are you sure?')" class="btn btn-danger">Delete</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+      {% else %}
+      <p>No data yet</p>
+      {% endif %}
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function validateMark(input) {
+        const error = document.getElementById('markError');
+        // Remove any non-numeric characters
+        input.value = input.value.replace(/[^0-9]/g, '');
+        if (input.value === '' || isNaN(input.value)) {
+            input.classList.add('is-invalid');
+            error.style.display = 'block';
+        } else {
+            input.classList.remove('is-invalid');
+            error.style.display = 'none';
+        }
+    }
+
+    // Block typing letters at keydown level
+    document.getElementById('markField').addEventListener('keydown', function(e) {
+        const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'];
+        if (allowed.includes(e.key)) return;
+        if (!/^\d$/.test(e.key)) e.preventDefault();
+    });
+  </script>
+
+{% endblock %}
+
+
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Upload Marks</title>#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{##}
+{#</head>#}
+{#<body>#}
+{#{% extends 'student/stuhome.html' %}#}
+{#{% block body %}#}
+{##}
+{#  <div class="container">#}
+{#    <h2 class="mb-4">Upload Marks</h2>#}
+{#    <form action="/myapp/stumarks_post/#abc" method="post">#}
+{#        {% csrf_token %}#}
+{##}
+{#        <div class="row mb-3">#}
+{#        <label for="name" class="col-sm-4 ">Semester</label>#}
+{#        <div class="col-sm-8">#}
+{#            <select name="Semester" required class="form-control">#}
+{#                <option value="">Choose Semester</option>#}
+{#                <option value="Semester1">S1</option>#}
+{#                <option value="Semester2">S2</option>#}
+{#                <option value="Semester3">S3</option>#}
+{#                <option value="Semester4">S4</option>#}
+{#                <option value="Semester5">S5</option>#}
+{#                <option value="Semester6">S6</option>#}
+{#                <option value="Semester7">S7</option>#}
+{#                <option value="Semester8">S8</option>#}
+{#            </select>#}
+{#          <input type="text" class="form-control" name="slota" required>#}
+{#        </div>#}
+{#      </div>#}
+{#        <div class="row mb-3">#}
+{#        <label for="name" class="col-sm-4 ">Subject Name</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="subjectname" required>#}
+{#        </div>#}
+{#      </div>#}
+{#      <div class="row mb-3">#}
+{#        <label for="name" class="col-sm-4 ">Type</label>#}
+{#        <div class="col-sm-8">#}
+{#            <select name="type" required class="form-control">#}
+{#                <option value="">Choose Type</option>#}
+{#                <option value="Core">Core Subject</option>#}
+{#                <option value="Non-core">Non-Core Subject</option>#}
+{#                <option value="Elective">Program Elective</option>#}
+{#            </select>#}
+{#          <input type="text" class="form-control" name="slota" required>#}
+{#        </div>#}
+{#      </div>#}
+{#      <div class="row mb-3">#}
+{#        <label for="name" class="col-sm-4 "> Mark</label>#}
+{#        <div class="col-sm-8">#}
+{#          <input type="text" class="form-control" name="mark" required>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{##}
+{##}
+{#      <div class="row mb-3">#}
+{#        <div class="offset-sm-4 col-sm-8">#}
+{#          <button type="submit" class="btn btn-primary">Upload</button>#}
+{#        </div>#}
+{#      </div>#}
+{#    </form>#}
+{#  </div>#}
+{##}
+{##}
+{##}
+{#      <div class="container mt-5">#}
+{#    <h3 class="mb-4">View Marks</h3>#}
+{#{% if data %}#}
+{##}
+{#    <!-- Complaints Table -->#}
+{#    <div class="table-responsive">#}
+{#      <table class="table table-bordered table-hover" id="complaintTable">#}
+{#        <thead class="table-light">#}
+{#          <tr>#}
+{#            <th>Sino</th>#}
+{#            <th>Subject Name</th>#}
+{#            <th>Type</th>#}
+{#            <th>Mark</th>#}
+{#            <th>Semester</th>#}
+{#              <th></th>#}
+{#              <th></th>#}
+{##}
+{#          </tr>#}
+{#        </thead>#}
+{#        <tbody>#}
+{#          {% for i in data %}<!-- Sample Data Rows -->#}
+{#          <tr>#}
+{#            <td>{{ forloop.counter }}</td>#}
+{#            <td>{{ i.subjectname }}</td>#}
+{#            <td>{{ i.type }}</td>#}
+{#            <td>{{ i.mark }}</td>#}
+{#            <td>{{ i.semester }}</td>#}
+{#              <td><a href="/myapp/stueditmarks_get/{{ i.id }}#abc" class="btn btn-primary">Edit</a> </td>#}
+{##}
+{#              <td><a href="/myapp/dltmarks_get/{{ i.id }}" onclick="return confirm('Are you sure?')" class="btn btn-danger">Delete</a></td>#}
+{#          </tr>#}
+{#          {% endfor %}         <!-- Add more rows as needed -->#}
+{#        </tbody>#}
+{#      </table>#}
+{#    </div>#}
+{##}
+{#      {% else %}#}
+{#      <p> No data yet</p>#}
+{##}
+{#      {% endif %}#}
+{#  </div>#}
+{##}
+{#  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
